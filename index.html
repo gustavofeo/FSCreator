@@ -438,4 +438,588 @@
     }
 
     .pill-mat { background: rgba(245, 158, 11, 0.25); color: #fcd34d; border: 0.2mm solid rgba(245, 158, 11, 0.5); }
-    .pill-dmg { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 0
+    .pill-dmg { background: rgba(239, 68, 68, 0.25); color: #fca5a5; border: 0.2mm solid rgba(239, 68, 68, 0.5); }
+    .pill-mor { background: rgba(59, 130, 246, 0.25); color: #93c5fd; border: 0.2mm solid rgba(59, 130, 246, 0.5); }
+    .pill-vp  { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 0.2mm solid rgba(16, 185, 129, 0.5); }
+
+    .card-footer-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.75mm;
+      color: #64748b;
+    }
+
+    /* Fila de Impressão A4 */
+    .deck-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-ui);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .deck-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .deck-header h2 {
+      font-family: 'Rajdhani', sans-serif;
+      margin: 0;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+    }
+
+    .print-sheet {
+      display: grid;
+      grid-template-columns: repeat(3, var(--card-w));
+      gap: 3mm;
+      justify-content: center;
+      background: #1a202c;
+      padding: 10mm;
+      border-radius: 8px;
+    }
+
+    .deck-item-wrap {
+      position: relative;
+    }
+
+    .remove-card-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 20;
+      padding: 3px 7px;
+      font-size: 0.7rem;
+      border-radius: 5px;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+
+      body {
+        background: #ffffff !important;
+      }
+
+      .editor-panel,
+      .preview-box,
+      .deck-header {
+        display: none !important;
+      }
+
+      .app-shell,
+      .stage-panel,
+      .deck-panel {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        max-width: none !important;
+      }
+
+      .print-sheet {
+        display: grid !important;
+        grid-template-columns: repeat(3, 63mm) !important;
+        gap: 3mm !important;
+        padding: 0 !important;
+        background: transparent !important;
+        justify-content: start !important;
+      }
+
+      .fs-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+
+      .remove-card-btn {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .print-sheet {
+        grid-template-columns: repeat(auto-fill, var(--card-w));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- PAINEL DE EDIÇÃO -->
+    <aside class="editor-panel">
+      <div class="editor-header">
+        <h1>Forbidden Stars Card Creator</h1>
+        <p>Protótipo Padrão Magic (63mm × 88mm) • HTML/CSS/JS</p>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label for="factionSelect">Facção / Tema</label>
+          <select id="factionSelect">
+            <option value="imperium">Império / Geral</option>
+            <option value="ultramarines">Ultramarines</option>
+            <option value="chaos">Caos / World Eaters</option>
+            <option value="eldar">Aeldari</option>
+            <option value="orks">Orks</option>
+            <option value="necrons">Necrons</option>
+            <option value="tau">T'au Empire</option>
+            <option value="diplomacy">Diplomacia / Tratado</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="typeSelect">Tipo de Carta</label>
+          <select id="typeSelect">
+            <option value="Objetivo Secreto">Objetivo Secreto</option>
+            <option value="Tratado">Tratado</option>
+            <option value="Combate">Combate</option>
+            <option value="Evento">Evento</option>
+            <option value="Melhoria">Melhoria</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="titleInput">Título da Carta</label>
+        <input id="titleInput" type="text" value="Domínio do Setor" maxlength="34" />
+      </div>
+
+      <div class="field-group">
+        <label for="sublineInput">Condição / Timing / Subtipo</label>
+        <input id="sublineInput" type="text" value="Fase de Refresh • Pontuação Oculta" maxlength="52" />
+      </div>
+
+      <div class="field-group">
+        <label for="rulesInput">Texto de Regra</label>
+        <textarea id="rulesInput">Se você controlar ao menos **3 sistemas** com fábricas ativas ao final da rodada, ganhe **+1 VP** e receba [MAT: 2 Materiel].
+
+Você pode revelar esta carta no início da fase de Refresh para pontuar imediatamente.</textarea>
+      </div>
+
+      <div class="helper-note">
+        Atalhos no texto: <code>**negrito**</code>, <code>[MAT: texto]</code>, <code>[DMG: texto]</code>, <code>[MOR: texto]</code>, <code>[VP: texto]</code>.
+      </div>
+
+      <div class="field-group">
+        <label for="artFileInput">Arte (Arquivo Local PNG/JPG)</label>
+        <input id="artFileInput" type="file" accept="image/*" />
+      </div>
+
+      <div class="field-group">
+        <label for="artUrlInput">Ou URL de Imagem</label>
+        <input id="artUrlInput" type="url" placeholder="https://..." />
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label for="artScale">Zoom da Arte (<span id="scaleVal">1.00</span>x)</label>
+          <input id="artScale" type="range" min="1" max="2.5" step="0.05" value="1" />
+        </div>
+        <div class="field-group">
+          <label for="artPosX">Posição X (<span id="posXVal">0</span>%)</label>
+          <input id="artPosX" type="range" min="-40" max="40" step="1" value="0" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="artPosY">Posição Y (<span id="posYVal">0</span>%)</label>
+        <input id="artPosY" type="range" min="-40" max="40" step="1" value="0" />
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label for="copiesInput">Cópias na Fila</label>
+          <input id="copiesInput" type="number" min="1" max="12" value="1" />
+        </div>
+        <div class="field-group">
+          <label for="codeInput">Código / Set</label>
+          <input id="codeInput" type="text" value="FS-2026 • 001" maxlength="18" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="addToDeckBtn">+ Adicionar à Fila</button>
+        <button class="btn-secondary" id="loadSampleBtn">Carregar Exemplos</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" id="exportJsonBtn">Exportar JSON</button>
+        <button class="btn-secondary" id="importJsonBtn">Importar JSON</button>
+        <input id="importJsonFile" type="file" accept=".json" style="display:none" />
+      </div>
+    </aside>
+
+    <!-- PRÉVIA E FOLHA DE IMPRESSÃO -->
+    <main class="stage-panel">
+      <section class="preview-box">
+        <div class="preview-toolbar">
+          <span><strong>Prévia em Escala Real:</strong> 63mm × 88mm (Padrão Magic)</span>
+          <span>Cartas na fila: <strong id="deckCountLabel">0</strong></span>
+        </div>
+
+        <div class="zoom-wrap">
+          <div id="liveCard" class="fs-card" data-faction="imperium">
+            <div class="card-art-layer">
+              <img id="liveArt" class="card-art-img" alt="Arte da carta" style="display:none;" />
+            </div>
+            <div class="card-vignette"></div>
+            <div class="card-outer-frame"></div>
+
+            <div class="card-hud">
+              <div class="title-row">
+                <div class="crest-badge" id="liveCrest"></div>
+                <div class="title-bar-border">
+                  <div class="title-bar-inner">
+                    <span class="card-title" id="liveTitle">Domínio do Setor</span>
+                    <span class="card-type-tag" id="liveType">Objetivo Secreto</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rules-box-border">
+                <div class="rules-box-inner">
+                  <div class="card-subline" id="liveSubline">Fase de Refresh • Pontuação Oculta</div>
+                  <div class="card-rules-text" id="liveRules"></div>
+                  <div class="card-footer-meta">
+                    <span id="liveFactionLabel">IMPÉRIO</span>
+                    <span id="liveCode">FS-2026 • 001</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="deck-panel">
+        <div class="deck-header">
+          <h2>Grade de Impressão (A4 • 63×88mm)</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-primary" id="printBtn">Imprimir / Salvar PDF</button>
+            <button class="btn-danger" id="clearDeckBtn">Limpar Fila</button>
+          </div>
+        </div>
+
+        <div id="printSheet" class="print-sheet"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const CRESTS = {
+      imperium: '<svg viewBox="0 0 24 24"><path d="M12 2L14.8 8.5L22 9.2L16.5 13.9L18.2 21L12 17.3L5.8 21L7.5 13.9L2 9.2L9.2 8.5L12 2Z"/></svg>',
+      ultramarines: '<svg viewBox="0 0 24 24"><path d="M12 2C7.5 2 4 5.5 4 10c0 3.3 2 6.2 5 7.4V22h6v-4.6c3-1.2 5-4.1 5-7.4 0-4.5-3.5-8-8-8zm0 3.2l2.2 4.4 4.8.7-3.5 3.4.8 4.8L12 13.8l-4.3 2.3.8-4.8L5 10.3l4.8-.7L12 5.2z"/></svg>',
+      chaos: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6M4.2 4.2l4.2 4.2M15.6 15.6l4.2 4.2M19.8 4.2l-4.2 4.2M8.4 15.6l-4.2 4.2" stroke="currentColor" stroke-width="2" fill="none"/></svg>',
+      eldar: '<svg viewBox="0 0 24 24"><path d="M12 2C8 7 8 17 12 22c4-5 4-15 0-20zm-7 10c4-2 10-2 14 0-4 2-10 2-14 0z"/></svg>',
+      orks: '<svg viewBox="0 0 24 24"><path d="M5 6l7-3 7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6zm3 3v3h8V9H8z"/></svg>',
+      necrons: '<svg viewBox="0 0 24 24"><path d="M12 2l8 10-8 10-8-10L12 2zm0 4.2L7.3 12 12 17.8 16.7 12 12 6.2z"/></svg>',
+      tau: '<svg viewBox="0 0 24 24"><path d="M4 6h16v3h-6.5v11h-3V9H4V6z"/></svg>',
+      diplomacy: '<svg viewBox="0 0 24 24"><path d="M12 2l2.8 6.2L21 9l-4.5 4.3L17.6 20 12 16.8 6.4 20l1.1-6.7L3 9l6.2-.8L12 2z"/></svg>'
+    };
+
+    const FACTION_LABELS = {
+      imperium: "IMPÉRIO",
+      ultramarines: "ULTRAMARINES",
+      chaos: "CAOS",
+      eldar: "AELDARI",
+      orks: "ORKS",
+      necrons: "NECRONS",
+      tau: "T'AU",
+      diplomacy: "DIPLOMACIA"
+    };
+
+    const state = {
+      faction: "imperium",
+      type: "Objetivo Secreto",
+      title: "Domínio do Setor",
+      subline: "Fase de Refresh • Pontuação Oculta",
+      rules: "Se você controlar ao menos **3 sistemas** com fábricas ativas ao final da rodada, ganhe **+1 VP** e receba [MAT: 2 Materiel].\n\nVocê pode revelar esta carta no início da fase de Refresh para pontuar imediatamente.",
+      artSrc: "",
+      artScale: 1,
+      artPosX: 0,
+      artPosY: 0,
+      copies: 1,
+      code: "FS-2026 • 001",
+      deck: []
+    };
+
+    const els = {
+      factionSelect: document.getElementById("factionSelect"),
+      typeSelect: document.getElementById("typeSelect"),
+      titleInput: document.getElementById("titleInput"),
+      sublineInput: document.getElementById("sublineInput"),
+      rulesInput: document.getElementById("rulesInput"),
+      artFileInput: document.getElementById("artFileInput"),
+      artUrlInput: document.getElementById("artUrlInput"),
+      artScale: document.getElementById("artScale"),
+      artPosX: document.getElementById("artPosX"),
+      artPosY: document.getElementById("artPosY"),
+      scaleVal: document.getElementById("scaleVal"),
+      posXVal: document.getElementById("posXVal"),
+      posYVal: document.getElementById("posYVal"),
+      copiesInput: document.getElementById("copiesInput"),
+      codeInput: document.getElementById("codeInput"),
+      liveCard: document.getElementById("liveCard"),
+      liveArt: document.getElementById("liveArt"),
+      liveCrest: document.getElementById("liveCrest"),
+      liveTitle: document.getElementById("liveTitle"),
+      liveType: document.getElementById("liveType"),
+      liveSubline: document.getElementById("liveSubline"),
+      liveRules: document.getElementById("liveRules"),
+      liveFactionLabel: document.getElementById("liveFactionLabel"),
+      liveCode: document.getElementById("liveCode"),
+      printSheet: document.getElementById("printSheet"),
+      deckCountLabel: document.getElementById("deckCountLabel")
+    };
+
+    function formatRulesHtml(raw) {
+      const escaped = raw
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      return escaped
+        .replace(/\[MAT:\s*([^\]]+)\]/g, '<span class="pill-stat pill-mat">$1</span>')
+        .replace(/\[DMG:\s*([^\]]+)\]/g, '<span class="pill-stat pill-dmg">$1</span>')
+        .replace(/\[MOR:\s*([^\]]+)\]/g, '<span class="pill-stat pill-mor">$1</span>')
+        .replace(/\[VP:\s*([^\]]+)\]/g, '<span class="pill-stat pill-vp">$1</span>')
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n\n+/g, "</p><p style='margin:1.2mm 0 0 0'>")
+        .replace(/\n/g, "<br>");
+    }
+
+    function renderCardElement(data) {
+      const card = document.createElement("div");
+      card.className = "fs-card";
+      card.dataset.faction = data.faction;
+
+      const artLayer = document.createElement("div");
+      artLayer.className = "card-art-layer";
+      if (data.artSrc) {
+        const img = document.createElement("img");
+        img.className = "card-art-img";
+        img.src = data.artSrc;
+        img.alt = data.title;
+        img.style.transform = `translate(${data.artPosX}%, ${data.artPosY}%) scale(${data.artScale})`;
+        artLayer.appendChild(img);
+      }
+
+      const vignette = document.createElement("div");
+      vignette.className = "card-vignette";
+
+      const outerFrame = document.createElement("div");
+      outerFrame.className = "card-outer-frame";
+
+      const hud = document.createElement("div");
+      hud.className = "card-hud";
+      hud.innerHTML = `
+        <div class="title-row">
+          <div class="crest-badge">${CRESTS[data.faction] || CRESTS.imperium}</div>
+          <div class="title-bar-border">
+            <div class="title-bar-inner">
+              <span class="card-title">${(data.title || "").replace(/</g, "&lt;")}</span>
+              <span class="card-type-tag">${(data.type || "").replace(/</g, "&lt;")}</span>
+            </div>
+          </div>
+        </div>
+        <div class="rules-box-border">
+          <div class="rules-box-inner">
+            <div class="card-subline">${(data.subline || "").replace(/</g, "&lt;")}</div>
+            <div class="card-rules-text"><p style="margin:0">${formatRulesHtml(data.rules || "")}</p></div>
+            <div class="card-footer-meta">
+              <span>${FACTION_LABELS[data.faction] || "GERAL"}</span>
+              <span>${(data.code || "").replace(/</g, "&lt;")}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      card.append(artLayer, vignette, outerFrame, hud);
+      return card;
+    }
+
+    function syncLiveCard() {
+      els.scaleVal.textContent = Number(state.artScale).toFixed(2);
+      els.posXVal.textContent = state.artPosX;
+      els.posYVal.textContent = state.artPosY;
+
+      els.liveCard.dataset.faction = state.faction;
+      els.liveCrest.innerHTML = CRESTS[state.faction] || CRESTS.imperium;
+      els.liveTitle.textContent = state.title || "Sem Título";
+      els.liveType.textContent = state.type;
+      els.liveSubline.textContent = state.subline;
+      els.liveRules.innerHTML = `<p style="margin:0">${formatRulesHtml(state.rules)}</p>`;
+      els.liveFactionLabel.textContent = FACTION_LABELS[state.faction] || "GERAL";
+      els.liveCode.textContent = state.code;
+
+      if (state.artSrc) {
+        els.liveArt.src = state.artSrc;
+        els.liveArt.style.display = "block";
+        els.liveArt.style.transform = `translate(${state.artPosX}%, ${state.artPosY}%) scale(${state.artScale})`;
+      } else {
+        els.liveArt.style.display = "none";
+      }
+    }
+
+    function renderDeck() {
+      els.printSheet.innerHTML = "";
+      els.deckCountLabel.textContent = state.deck.length;
+
+      state.deck.forEach((item, index) => {
+        const wrap = document.createElement("div");
+        wrap.className = "deck-item-wrap";
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-danger remove-card-btn";
+        delBtn.textContent = "×";
+        delBtn.title = "Remover carta";
+        delBtn.addEventListener("click", () => {
+          state.deck.splice(index, 1);
+          renderDeck();
+        });
+
+        wrap.appendChild(delBtn);
+        wrap.appendChild(renderCardElement(item));
+        els.printSheet.appendChild(wrap);
+      });
+    }
+
+    function snapshotCurrentCard() {
+      return {
+        faction: state.faction,
+        type: state.type,
+        title: state.title,
+        subline: state.subline,
+        rules: state.rules,
+        artSrc: state.artSrc,
+        artScale: state.artScale,
+        artPosX: state.artPosX,
+        artPosY: state.artPosY,
+        code: state.code
+      };
+    }
+
+    // Listeners de campos
+    els.factionSelect.addEventListener("change", (e) => { state.faction = e.target.value; syncLiveCard(); });
+    els.typeSelect.addEventListener("change", (e) => { state.type = e.target.value; syncLiveCard(); });
+    els.titleInput.addEventListener("input", (e) => { state.title = e.target.value; syncLiveCard(); });
+    els.sublineInput.addEventListener("input", (e) => { state.subline = e.target.value; syncLiveCard(); });
+    els.rulesInput.addEventListener("input", (e) => { state.rules = e.target.value; syncLiveCard(); });
+    els.artScale.addEventListener("input", (e) => { state.artScale = Number(e.target.value); syncLiveCard(); });
+    els.artPosX.addEventListener("input", (e) => { state.artPosX = Number(e.target.value); syncLiveCard(); });
+    els.artPosY.addEventListener("input", (e) => { state.artPosY = Number(e.target.value); syncLiveCard(); });
+    els.copiesInput.addEventListener("input", (e) => { state.copies = Math.max(1, Number(e.target.value) || 1); });
+    els.codeInput.addEventListener("input", (e) => { state.code = e.target.value; syncLiveCard(); });
+
+    els.artUrlInput.addEventListener("input", (e) => {
+      state.artSrc = e.target.value.trim();
+      syncLiveCard();
+    });
+
+    els.artFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.artSrc = String(reader.result || "");
+        els.artUrlInput.value = "";
+        syncLiveCard();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("addToDeckBtn").addEventListener("click", () => {
+      for (let i = 0; i < state.copies; i++) {
+        state.deck.push(snapshotCurrentCard());
+      }
+      renderDeck();
+    });
+
+    document.getElementById("clearDeckBtn").addEventListener("click", () => {
+      state.deck = [];
+      renderDeck();
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("loadSampleBtn").addEventListener("click", () => {
+      const samples = [
+        snapshotCurrentCard(),
+        {
+          faction: "diplomacy",
+          type: "Tratado",
+          title: "Pacto de Não-Agressão",
+          subline: "Fase de Planejamento • Dura 1 Rodada",
+          rules: "Escolha outro jogador. Até o fim da rodada atual, nenhum dos dois pode **bloquear** ordens ou iniciar combates em sistemas controlados pelo outro. Em troca, ganhe [MAT: 1 Materiel].",
+          artSrc: state.artSrc,
+          artScale: state.artScale,
+          artPosX: state.artPosX,
+          artPosY: state.artPosY,
+          code: "FS-2026 • 002"
+        },
+        {
+          faction: "chaos",
+          type: "Combate",
+          title: "Fúria dos Crânios",
+          subline: "Início da Rodada de Combate",
+          rules: "Adicione [DMG: +2 Dano] às suas forças terrestres neste combate. Se perder a rodada, sofra [MOR: -1 Moral] em vez de recuar.",
+          artSrc: state.artSrc,
+          artScale: state.artScale,
+          artPosX: state.artPosX,
+          artPosY: state.artPosY,
+          code: "FS-2026 • 003"
+        }
+      ];
+      state.deck.push(...samples);
+      renderDeck();
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.deck, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "forbidden_stars_baralho.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      document.getElementById("importJsonFile").click();
+    });
+
+    document.getElementById("importJsonFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "[]"));
+          if (Array.isArray(parsed)) {
+            state.deck = parsed;
+            renderDeck();
+          }
+        } catch {
+          alert("Arquivo JSON inválido.");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    syncLiveCard();
+    renderDeck();
+  </script>
+</body>
+</html>
